@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>✈️ Air - Route Optimizer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-content">
+        <h1>✈️ Air</h1>
+        <p>Find your optimal route - Flight, Bus, Train, or Combination</p>
+      </div>
+    </header>
+
+    <!-- Tab Navigation -->
+    <div class="tab-navigation">
+      <button class="tab-btn active" data-tab="search">🔍 Search Routes</button>
+      <button class="tab-btn" data-tab="analyze">📊 Price Analysis</button>
+    </div>
+
+    <!-- Search Tab -->
+    <div id="searchTab" class="tab-content active">
+      <section class="search-section">
+        <form id="searchForm" class="search-form">
+          <div class="form-group">
+            <label for="origin">From</label>
+            <input 
+              type="text" 
+              id="origin" 
+              placeholder="e.g., LBB, DFW, LAX, SFO"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="destination">To</label>
+            <input 
+              type="text" 
+              id="destination" 
+              placeholder="e.g., SFO, LAX, NYC"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="departureDate">Departure Date</label>
+            <input 
+              type="date" 
+              id="departureDate"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="sortBy">Sort By</label>
+            <select id="sortBy">
+              <option value="cheapest">Cheapest</option>
+              <option value="fastest">Fastest</option>
+              <option value="convenience">Most Convenient</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn-filters" id="toggleFilters">⚙️ Filters</button>
+          <button type="submit" class="btn-search">Search Routes</button>
+        </form>
+
+        <!-- Advanced Filters -->
+        <div id="filtersPanel" class="filters-panel" style="display: none;">
+          <h3>Advanced Filters</h3>
+          <div class="filters-grid">
+            <div class="filter-group">
+              <label for="maxBudget">Max Budget ($)</label>
+              <input type="number" id="maxBudget" placeholder="e.g., 1000" min="0">
+            </div>
+
+            <div class="filter-group">
+              <label for="maxTravelTime">Max Travel Time (hours)</label>
+              <input type="number" id="maxTravelTime" placeholder="e.g., 12" min="0" max="48">
+            </div>
+
+            <div class="filter-group">
+              <label for="maxLayovers">Max Layovers</label>
+              <input type="number" id="maxLayovers" placeholder="e.g., 1" min="0" max="5">
+            </div>
+
+            <div class="filter-group checkbox">
+              <label>
+                <input type="checkbox" id="directOnly">
+                Direct only
+              </label>
+            </div>
+
+            <div class="filter-group checkbox">
+              <label>
+                <input type="checkbox" id="avoidOvernightFlights">
+                Avoid overnight flights
+              </label>
+            </div>
+
+            <div class="filter-group checkbox">
+              <label>
+                <input type="checkbox" id="earlyDeparture">
+                Early departure (before noon)
+              </label>
+            </div>
+          </div>
+
+          <div id="filterSummary" class="filter-summary"></div>
+        </div>
+      </section>
+
+      <!-- Loading State -->
+      <div id="loading" class="loading" style="display: none;">
+        <div class="spinner"></div>
+        <p>Finding optimal routes...</p>
+      </div>
+
+      <!-- Error State -->
+      <div id="error" class="error-message" style="display: none;"></div>
+
+      <!-- Results Section -->
+      <section id="resultsSection" class="results-section" style="display: none;">
+        <h2>Available Routes</h2>
+        <div id="routesList" class="routes-list"></div>
+      </section>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <p>❌ No routes found. Try different airports or dates.</p>
+      </div>
+    </div>
+
+    <!-- Analyze Tab -->
+    <div id="analyzeTab" class="tab-content">
+      <section class="search-section">
+        <form id="analyzeForm" class="search-form">
+          <div class="form-group">
+            <label for="analyzeOrigin">From</label>
+            <input 
+              type="text" 
+              id="analyzeOrigin" 
+              placeholder="e.g., LBB"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="analyzeDestination">To</label>
+            <input 
+              type="text" 
+              id="analyzeDestination" 
+              placeholder="e.g., SFO"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="analyzeDate">Departure Date</label>
+            <input 
+              type="date" 
+              id="analyzeDate"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="analyzeDays">Days to Analyze</label>
+            <select id="analyzeDays">
+              <option value="3">±3 days</option>
+              <option value="7" selected>±7 days</option>
+              <option value="14">±14 days</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-search">Analyze Prices</button>
+        </form>
+      </section>
+
+      <!-- Analysis Loading -->
+      <div id="analysisLoading" class="loading" style="display: none;">
+        <div class="spinner"></div>
+        <p>Analyzing prices across dates...</p>
+      </div>
+
+      <!-- Analysis Error -->
+      <div id="analysisError" class="error-message" style="display: none;"></div>
+
+      <!-- Analysis Results -->
+      <div id="analysisResults" style="display: none;">
+        <section class="analysis-section">
+          <h2>Price Analysis Results</h2>
+          
+          <!-- Recommendations -->
+          <div id="recommendations" class="recommendations"></div>
+
+          <!-- Calendar -->
+          <div id="priceCalendar" class="price-calendar"></div>
+
+          <!-- Trends -->
+          <div id="trends" class="trends"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
